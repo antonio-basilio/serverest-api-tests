@@ -1,5 +1,7 @@
 # serverest-api-tests
 
+[![API Tests](https://github.com/antonio-basilio/serverest-api-tests/actions/workflows/api-tests.yml/badge.svg)](https://github.com/antonio-basilio/serverest-api-tests/actions/workflows/api-tests.yml)
+
 Testes automatizados da API [ServeRest](https://serverest.dev) cobrindo o CRUD de usuários, desenvolvidos com Java, Rest Assured e JUnit 5. Os testes rodam em uma pipeline do GitHub Actions, que publica o relatório de execução como artefato.
 
 ## Tecnologias
@@ -33,7 +35,7 @@ mvn -version
 Clone o repositório e entre na pasta do projeto:
 
 ```bash
-git clone https://github.com/<seu-usuario>/serverest-api-tests.git
+git clone https://github.com/antonio-basilio/serverest-api-tests.git
 cd serverest-api-tests
 ```
 
@@ -160,7 +162,7 @@ Etapas:
 1. Abra a aba **Actions** do repositório.
 2. Clique na execução desejada.
 3. Na seção **Artifacts**, baixe o arquivo `test-reports`.
-4. Abra o `surefire-report.html` no navegador. Os XML do Surefire também estão no pacote.
+4. Extraia o .zip inteiro e abra o `surefire-report.html` que está dentro da pasta `site`. As pastas `css` e `images` precisam ficar ao lado do HTML para o relatório abrir formatado. Os XML do Surefire ficam na pasta `surefire-reports`.
 
 ## Limitações conhecidas
 
