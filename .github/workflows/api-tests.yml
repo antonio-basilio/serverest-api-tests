@@ -35,5 +35,5 @@ jobs:
         with:
           name: test-reports
           path: |
-            target/site/surefire-report.html
+            target/site/
             target/surefire-reports/
