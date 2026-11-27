@@ -62,7 +62,7 @@ O relatório fica em `target/site/surefire-report.html`. Os resultados em XML fi
 ```
 src/test
 ├── java/com/serverest/api
-│   ├── BaseTest.java              # Configuração comum (URL base e log em caso de falha)
+│   ├── BaseTest.java              # URL base, log em caso de falha e limpeza dos dados após cada teste
 │   ├── clients                    # Chamadas HTTP de cada recurso da API
 │   │   ├── UserClient.java
 │   │   ├── AuthClient.java
@@ -87,7 +87,7 @@ src/test
 - **Factories (Test Data Factory):** geram dados válidos para os testes. O email do usuário e o nome do produto recebem um UUID, então não há conflito entre execuções.
 - **Testes negativos a partir de dados válidos:** cada cenário negativo parte de um usuário válido e altera ou remove apenas um campo. Assim fica claro o que está sendo testado.
 - **Validação de contrato:** todas as respostas são validadas com JSON Schema. Os schemas usam `additionalProperties: false` para detectar campos inesperados e `minLength: 1` para não aceitar valores vazios.
-- **Limpeza da base:** todo usuário, produto ou carrinho criado por um teste é excluído no final do próprio teste, evitando poluir a base compartilhada.
+- **Limpeza automática da base:** os clients registram o id de todo usuário, produto e carrinho criado com sucesso (status 201). Depois de cada teste, um `@AfterEach` no `BaseTest` exclui tudo o que foi registrado. Assim, nenhum teste precisa lembrar de limpar os próprios dados, e a limpeza acontece mesmo quando o teste falha.
 - **Testes parametrizados:** cenários que só mudam o campo testado usam `@ParameterizedTest`.
 
 ## Casos de teste cobertos
@@ -164,5 +164,5 @@ Etapas:
 
 ## Limitações conhecidas
 
-- **Limpeza ao final do teste:** se um teste falhar antes da linha de exclusão, os dados criados por ele permanecem na base. A escolha foi intencional, para manter os testes simples e legíveis. Uma alternativa seria registrar os ids criados e excluí-los em um `@AfterEach`.
+- **Execução em paralelo:** os registros de ids criados usam listas simples, pensadas para execução sequencial. Para rodar os testes em paralelo, essas listas precisariam ser thread-safe.
 - **API pública e compartilhada:** o ServeRest em `https://serverest.dev` é usado por outras pessoas ao mesmo tempo. Por isso, os testes não dependem de dados existentes: cada teste cria os próprios dados, com valores únicos.

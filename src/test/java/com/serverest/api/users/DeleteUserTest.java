@@ -2,9 +2,6 @@ package com.serverest.api.users;
 
 import com.serverest.api.BaseTest;
 import com.serverest.api.clients.AuthClient;
-import com.serverest.api.clients.CartClient;
-import com.serverest.api.clients.ProductClient;
-import com.serverest.api.clients.UserClient;
 import com.serverest.api.factories.CartFactory;
 import com.serverest.api.factories.ProductFactory;
 import com.serverest.api.factories.UserFactory;
@@ -23,10 +20,7 @@ public class DeleteUserTest extends BaseTest {
     private static final String ERROR_SCHEMA = "schemas/error-response.schema.json";
     private static final String NON_EXISTENT_USER_ID = "nonExistentId001";
 
-    private final UserClient users = new UserClient();
     private final AuthClient auth = new AuthClient();
-    private final ProductClient products = new ProductClient();
-    private final CartClient carts = new CartClient();
 
     @Test
     @DisplayName("Delete an existing user")
@@ -91,9 +85,5 @@ public class DeleteUserTest extends BaseTest {
             .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA))
             .body("message", equalTo("Não é permitido excluir usuário com carrinho cadastrado"))
             .body("idCarrinho", equalTo(cartId));
-
-        carts.cancelPurchase(token);
-        products.deleteProduct(token, productId);
-        users.deleteUser(userId);
     }
 }

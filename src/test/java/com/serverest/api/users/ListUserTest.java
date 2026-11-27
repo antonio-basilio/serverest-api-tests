@@ -1,7 +1,6 @@
 package com.serverest.api.users;
 
 import com.serverest.api.BaseTest;
-import com.serverest.api.clients.UserClient;
 import com.serverest.api.factories.UserFactory;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -24,8 +23,6 @@ public class ListUserTest extends BaseTest {
 
     private static final String LIST_SCHEMA = "schemas/list-users.schema.json";
     private static final String NON_EXISTENT_EMAIL = "non_existent_user@test.com";
-
-    private final UserClient users = new UserClient();
 
     @Test
     @DisplayName("List all users")
@@ -60,8 +57,6 @@ public class ListUserTest extends BaseTest {
             .body(matchesJsonSchemaInClasspath(LIST_SCHEMA))
             .body("usuarios." + field, everyItem(equalTo(user.get(field))))
             .body("usuarios._id", hasItem(userId));
-
-        users.deleteUser(userId);
     }
 
     @Test

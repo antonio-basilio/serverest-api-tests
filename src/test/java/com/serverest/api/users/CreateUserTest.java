@@ -1,7 +1,6 @@
 package com.serverest.api.users;
 
 import com.serverest.api.BaseTest;
-import com.serverest.api.clients.UserClient;
 import com.serverest.api.factories.UserFactory;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.DisplayName;
@@ -20,33 +19,27 @@ public class CreateUserTest extends BaseTest {
     private static final String SUCCESS_SCHEMA = "schemas/create-user-success.schema.json";
     private static final String ERROR_SCHEMA = "schemas/error-response.schema.json";
 
-    private final UserClient users = new UserClient();
-
     @Test
     @DisplayName("Create a user with valid data")
     void shouldCreateUserWithValidData() {
         Map<String, String> user = UserFactory.validUser();
 
-        String userId = users.createUser(user)
+        users.createUser(user)
         .then()
             .statusCode(201)
             .contentType(ContentType.JSON)
             .body(matchesJsonSchemaInClasspath(SUCCESS_SCHEMA))
             .body("message", equalTo("Cadastro realizado com sucesso"))
-            .body("_id", notNullValue())
-            .extract().path("_id");
-
-        users.deleteUser(userId);
+            .body("_id", notNullValue());
     }
 
     @Test
     @DisplayName("Do not create a user with an email already in use")
     void shouldNotCreateUserWithDuplicateEmail() {
         Map<String, String> user = UserFactory.validUser();
-        String userId = users.createUser(user)
+        users.createUser(user)
             .then()
-                .statusCode(201)
-                .extract().path("_id");
+                .statusCode(201);
 
         users.createUser(user)
         .then()
@@ -54,8 +47,6 @@ public class CreateUserTest extends BaseTest {
             .contentType(ContentType.JSON)
             .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA))
             .body("message", equalTo("Este email já está sendo usado"));
-
-        users.deleteUser(userId);
     }
 
     @Test

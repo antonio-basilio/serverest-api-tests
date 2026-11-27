@@ -1,7 +1,6 @@
 package com.serverest.api.users;
 
 import com.serverest.api.BaseTest;
-import com.serverest.api.clients.UserClient;
 import com.serverest.api.factories.UserFactory;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.DisplayName;
@@ -21,8 +20,6 @@ public class UpdateUserTest extends BaseTest {
     private static final String CREATE_SCHEMA = "schemas/create-user-success.schema.json";
     private static final String ERROR_SCHEMA = "schemas/error-response.schema.json";
     private static final String NON_EXISTENT_USER_ID = "nonExistentId001";
-
-    private final UserClient users = new UserClient();
 
     @Test
     @DisplayName("Update an existing user")
@@ -50,33 +47,27 @@ public class UpdateUserTest extends BaseTest {
             .body("email", equalTo(updatedUser.get("email")))
             .body("password", equalTo(updatedUser.get("password")))
             .body("administrador", equalTo(updatedUser.get("administrador")));
-
-        users.deleteUser(userId);
     }
 
     @Test
     @DisplayName("Create a new user when updating a non-existent id")
     void shouldCreateUserWhenIdDoesNotExist() {
-        String userId = users.updateUser(NON_EXISTENT_USER_ID, UserFactory.validUser())
+        users.updateUser(NON_EXISTENT_USER_ID, UserFactory.validUser())
         .then()
             .statusCode(201)
             .contentType(ContentType.JSON)
             .body(matchesJsonSchemaInClasspath(CREATE_SCHEMA))
             .body("message", equalTo("Cadastro realizado com sucesso"))
-            .body("_id", notNullValue())
-            .extract().path("_id");
-
-        users.deleteUser(userId);
+            .body("_id", notNullValue());
     }
 
     @Test
     @DisplayName("Do not update a user with an email already in use")
     void shouldNotUpdateUserWithDuplicateEmail() {
         Map<String, String> firstUser = UserFactory.validUser();
-        String firstUserId = users.createUser(firstUser)
+        users.createUser(firstUser)
             .then()
-                .statusCode(201)
-                .extract().path("_id");
+                .statusCode(201);
 
         String secondUserId = users.createUser(UserFactory.validUser())
             .then()
@@ -92,9 +83,6 @@ public class UpdateUserTest extends BaseTest {
             .contentType(ContentType.JSON)
             .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA))
             .body("message", equalTo("Este email já está sendo usado"));
-
-        users.deleteUser(firstUserId);
-        users.deleteUser(secondUserId);
     }
 
     @Test
@@ -114,8 +102,6 @@ public class UpdateUserTest extends BaseTest {
             .contentType(ContentType.JSON)
             .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA))
             .body("email", equalTo("email deve ser um email válido"));
-
-        users.deleteUser(userId);
     }
 
     @ParameterizedTest(name = "Do not update a user without the required field \"{0}\"")
@@ -135,7 +121,5 @@ public class UpdateUserTest extends BaseTest {
             .contentType(ContentType.JSON)
             .body(matchesJsonSchemaInClasspath(ERROR_SCHEMA))
             .body(field, equalTo(field + " é obrigatório"));
-
-        users.deleteUser(userId);
     }
 }

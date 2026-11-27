@@ -1,7 +1,6 @@
 package com.serverest.api.users;
 
 import com.serverest.api.BaseTest;
-import com.serverest.api.clients.UserClient;
 import com.serverest.api.factories.UserFactory;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.DisplayName;
@@ -17,8 +16,6 @@ public class GetUserByIdTest extends BaseTest {
     private static final String USER_SCHEMA = "schemas/user.schema.json";
     private static final String ERROR_SCHEMA = "schemas/error-response.schema.json";
     private static final String NON_EXISTENT_USER_ID = "nonExistentId001";
-
-    private final UserClient users = new UserClient();
 
     @Test
     @DisplayName("Retrieve an existing user by id")
@@ -39,8 +36,6 @@ public class GetUserByIdTest extends BaseTest {
             .body("email", equalTo(user.get("email")))
             .body("password", equalTo(user.get("password")))
             .body("administrador", equalTo(user.get("administrador")));
-
-        users.deleteUser(userId);
     }
 
     @Test
